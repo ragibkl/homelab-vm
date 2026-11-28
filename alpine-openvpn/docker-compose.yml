@@ -71,6 +71,8 @@ services:
       - --cookie-name=_oauth2_vpn
       - --cookie-secure=true
       - --reverse-proxy=true
+      # Forwarded headers only from the k3s nodes (Traefik).
+      - --trusted-proxy-ip=10.15.1.11,10.15.1.21,10.15.1.22,10.15.1.23
       - --skip-provider-button=true
     env_file: vpn.env   # OAUTH2_PROXY_CLIENT_ID / _CLIENT_SECRET / _COOKIE_SECRET
     ports:
