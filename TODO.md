@@ -43,3 +43,5 @@ Decommissioned 2026-09-27 (VM 231 powered off, start-at-boot off; see
 Note 2026-11-27: vmbr2 (its k3s cluster, OpenVPN, router VM 2001, the pve
 bridge) and the old `alpine-frps` setup are gone; see ragibkl/infra
 docs/plan-merge-vmbr2.md. The ticked vmbr2 items above are history.
+Note 2026-11-28: both OpenVPN servers are gone. vmbr1's VPN is WireGuard
+(wg-easy) on vmbr1-alpine-vpn (VM 1002, alpine-vpn/); vmbr0's VM 110 deleted.
