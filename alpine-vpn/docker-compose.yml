@@ -1,19 +1,8 @@
+# vmbr1's VPN VM (vmbr1-alpine-vpn, 10.15.1.254): WireGuard with a web UI
+# (wg-easy) behind oauth2-proxy, and frpc to the edge. Replaced OpenVPN
+# on 2026-11-28. No backup of ./wg-easy by choice: recovery = re-add devices.
+name: alpine-vpn
 services:
-  openvpn:
-    cap_add:
-      - NET_ADMIN
-      - NET_RAW
-      - MKNOD
-      - SYS_MODULE
-    image: kylemanna/openvpn
-    ports:
-      - 1194:1194/udp
-    restart: always
-    volumes:
-      - ./openvpn-data/conf:/etc/openvpn
-      - /lib/modules:/lib/modules:ro
-    privileged: true
-
   # Tunnel to the edge VPS (frpc-edge.toml). Version matches frps there.
   frpc-edge:
     image: fatedier/frpc:v0.72.0
@@ -25,12 +14,12 @@ services:
     restart: unless-stopped
     env_file: .env
 
-  # WireGuard VPN with a web UI (2026-11-28; replaces OpenVPN once tested).
+  # WireGuard VPN with a web UI (2026-11-28).
   # VPN: UDP 51820, published on loopback only; frpc-edge forwards it from the
   # edge. Web UI: bound ONLY to its address on the internal `vpn-ui` network,
   # so the one way in is oauth2-proxy below (GitHub login), and wg-easy trusts
   # forwarded headers from that address alone. wg-easy keeps clients and their
-  # private keys in ./wg-easy (SQLite): sensitive, not in git.
+  # private keys in ./wg-easy (SQLite): sensitive, not in git, not backed up.
   wg-easy:
     image: ghcr.io/wg-easy/wg-easy:15.5.0
     restart: unless-stopped

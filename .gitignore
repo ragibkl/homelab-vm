@@ -1,5 +1,5 @@
 .env
 alpine-storage/rclone-cron/state/
-alpine-openvpn/vpn.env
-alpine-openvpn/wg-easy/
-alpine-openvpn/*.ovpn
+alpine-vpn/vpn.env
+alpine-vpn/wg-easy/
+alpine-vpn/*.ovpn

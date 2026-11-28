@@ -14,20 +14,6 @@ transport.tls.trustedCaFile = "/etc/frp/tls/ca.crt"
 transport.tls.certFile = "/etc/frp/tls/client.crt"
 transport.tls.keyFile = "/etc/frp/tls/client.key"
 
-[[proxies]]
-name = "openvpn-udp"
-type = "udp"
-localIP = "127.0.0.1"
-localPort = 1194
-remotePort = 1194
-
-[[proxies]]
-name = "openvpn-tcp"
-type = "tcp"
-localIP = "127.0.0.1"
-localPort = 1194
-remotePort = 1194
-
 # WireGuard (wg-easy), published by Docker on 127.0.0.1:51820/udp.
 [[proxies]]
 name = "wireguard-udp"
