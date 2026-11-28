@@ -23,6 +23,22 @@ services:
   wg-easy:
     image: ghcr.io/wg-easy/wg-easy:15.5.0
     restart: unless-stopped
+    # Alpine 3.24's kernel has no legacy ip_tables, and wg-easy 15.5.0
+    # defaults to iptables-legacy (wg-quick up fails: "table nat does not
+    # exist"). Point iptables at the nft variant first (inside the container
+    # only). Remove once a release has the automatic fallback (wg-easy #2834,
+    # merged 2026-10-26).
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        ln -sf /usr/sbin/iptables-nft /usr/sbin/iptables
+        ln -sf /usr/sbin/iptables-nft-save /usr/sbin/iptables-save
+        ln -sf /usr/sbin/iptables-nft-restore /usr/sbin/iptables-restore
+        ln -sf /usr/sbin/ip6tables-nft /usr/sbin/ip6tables
+        ln -sf /usr/sbin/ip6tables-nft-save /usr/sbin/ip6tables-save
+        ln -sf /usr/sbin/ip6tables-nft-restore /usr/sbin/ip6tables-restore
+        exec docker-entrypoint.sh /usr/bin/dumb-init node server/index.mjs
     cap_add: [NET_ADMIN, SYS_MODULE]
     sysctls:
       net.ipv4.ip_forward: "1"
