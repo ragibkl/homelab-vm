@@ -27,3 +27,11 @@ type = "tcp"
 localIP = "127.0.0.1"
 localPort = 1194
 remotePort = 1194
+
+# WireGuard (wg-easy), published by Docker on 127.0.0.1:51820/udp.
+[[proxies]]
+name = "wireguard-udp"
+type = "udp"
+localIP = "127.0.0.1"
+localPort = 51820
+remotePort = 51820

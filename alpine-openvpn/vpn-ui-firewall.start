@@ -1,0 +1,18 @@
+#!/bin/sh
+# /etc/local.d/vpn-ui-firewall.start: oauth2-proxy's published port 4180
+# accepts only the vmbr1-k3s nodes (Traefik; pod traffic leaves with the
+# node's address). Docker sends published-port traffic through DOCKER-USER,
+# not INPUT. Rules are inserted at the top (Docker may end the chain with a
+# catch-all RETURN). Idempotent; runs after docker (boot runlevel); Docker
+# keeps DOCKER-USER rules across its own restarts.
+NODES="10.15.1.11 10.15.1.21 10.15.1.22 10.15.1.23"
+iptables -N DOCKER-USER 2>/dev/null || true
+# Remove our old rules, then add: allow the nodes, drop everyone else.
+while iptables -D DOCKER-USER -p tcp --dport 4180 -j DROP 2>/dev/null; do :; done
+for ip in $NODES; do
+  while iptables -D DOCKER-USER -p tcp --dport 4180 -s "$ip" -j RETURN 2>/dev/null; do :; done
+done
+iptables -I DOCKER-USER 1 -p tcp --dport 4180 -j DROP
+for ip in $NODES; do
+  iptables -I DOCKER-USER 1 -p tcp --dport 4180 -s "$ip" -j RETURN
+done
