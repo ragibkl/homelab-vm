@@ -1,0 +1,12 @@
+[Unit]
+Description=Isolated Coder workspace network + firewall (isolated-net.sh)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/coder-isolated-net
+
+[Install]
+WantedBy=multi-user.target

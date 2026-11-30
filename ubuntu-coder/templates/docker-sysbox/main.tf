@@ -385,6 +385,11 @@ resource "docker_volume" "docker_volume" {
 
 locals {
   workspace_memory_mb = data.coder_workspace_owner.me.name == "ragibkl" ? 6144 : 3584
+  # Owners whose workspaces get the internet only (no vmbr networks, no other
+  # workspaces, not this VM): Docker network `coder-isolated` + firewall from
+  # ubuntu-coder/isolated-net.sh, and public DNS instead of the router.
+  isolated_owners = ["izzthedude"]
+  isolated        = contains(local.isolated_owners, data.coder_workspace_owner.me.name)
 }
 
 resource "docker_container" "workspace" {
@@ -402,7 +407,9 @@ resource "docker_container" "workspace" {
   # Uses lower() to avoid Docker restriction on container names.
   name = "coder-${data.coder_workspace_owner.me.name}-${lower(data.coder_workspace.me.name)}"
   # Hostname makes the shell more user friendly: coder@my-workspace:~$
-  hostname = data.coder_workspace.me.name
+  hostname     = data.coder_workspace.me.name
+  network_mode = local.isolated ? "coder-isolated" : "bridge"
+  dns          = local.isolated ? ["1.1.1.1", "9.9.9.9"] : null
   # Use the docker gateway if the access URL is 127.0.0.1
   entrypoint = ["sh", "-c", replace(coder_agent.main.init_script, "/localhost|127\\.0\\.0\\.1/", "host.docker.internal")]
   env        = ["CODER_AGENT_TOKEN=${coder_agent.main.token}"]
