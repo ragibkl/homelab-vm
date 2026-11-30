@@ -237,3 +237,23 @@ workspace can drive them with adb over USB instead of Wi-Fi only. Set up
 - **Agents hairpin through the VPS.** Workspace agents reach Coder via the
   public URL (VPS → frp → cluster → VM) even though Coder is on the same VM.
   Fine for now; if latency matters, point agents at the VM directly.
+
+## Isolated workspaces (internet only)
+
+Owners listed in the template's `local.isolated_owners` (2026-11-30:
+`izzthedude`) get their workspace on Docker network `coder-isolated`
+(172.26.0.0/24, inter-container traffic off) with public DNS (1.1.1.1,
+9.9.9.9). `isolated-net.sh`, installed as `/usr/local/sbin/coder-isolated-net`
+and run at boot by `coder-isolated-net.service`, creates the network and drops
+its traffic to private ranges (vmbr networks, pve, other Docker networks,
+incl. other workspaces and the owner's browser) and new connections to this
+VM. The agent uses the public access URL, so it needs nothing private.
+Tested from the workspace: internet and the Coder URL work; router, k3s
+nodes, storage VM, pve, this VM and other workspaces are blocked.
+
+Adding someone: `coder users create --username X --email <GitHub primary
+email> --login-type github` (signups stay off), then `coder users activate X`
+(a never-logged-in user is "dormant" and its workspace agent gets 401 "User
+is not active"), then `coder create X/dev --template docker-sysbox
+--parameter claude_remote_control=true`. For internet-only, add X to
+`isolated_owners` and push the template first.
