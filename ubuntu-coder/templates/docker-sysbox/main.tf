@@ -399,7 +399,7 @@ resource "docker_container" "workspace" {
   runtime = "sysbox-runc"
   # Cap each workspace so a memory spike inside it gets OOM-killed inside the
   # workspace, not on the whole VM (Coder, Postgres, dockerd). The VM has
-  # 12 GB: the owner's workspace (several Claude sessions + the shared
+  # 16 GB (since 2026-12-01; was 12): the owner's workspace (several Claude sessions + the shared
   # browser) gets 6 GB, anyone else's 3.5 GB; each may also use half its
   # memory again in swap. In MB.
   memory      = local.workspace_memory_mb
@@ -409,7 +409,11 @@ resource "docker_container" "workspace" {
   # Hostname makes the shell more user friendly: coder@my-workspace:~$
   hostname     = data.coder_workspace.me.name
   network_mode = local.isolated ? "coder-isolated" : "bridge"
-  dns          = local.isolated ? ["1.1.1.1", "9.9.9.9"] : null
+  # Come back after a VM reboot (without it only workspaces someone opened
+  # came back, 2026-12-01). Stopping a workspace in Coder still removes the
+  # container (count = start_count), so this only covers reboots.
+  restart = "unless-stopped"
+  dns     = local.isolated ? ["1.1.1.1", "9.9.9.9"] : null
   # Use the docker gateway if the access URL is 127.0.0.1
   entrypoint = ["sh", "-c", replace(coder_agent.main.init_script, "/localhost|127\\.0\\.0\\.1/", "host.docker.internal")]
   env        = ["CODER_AGENT_TOKEN=${coder_agent.main.token}"]
