@@ -257,3 +257,14 @@ email> --login-type github` (signups stay off), then `coder users activate X`
 is not active"), then `coder create X/dev --template docker-sysbox
 --parameter claude_remote_control=true`. For internet-only, add X to
 `isolated_owners` and push the template first.
+
+## Unattended upgrades and needrestart
+
+`needrestart/coder.conf` goes to `/etc/needrestart/conf.d/coder.conf`. It stops
+unattended upgrades from restarting sysbox, containerd and Docker. On
+2026-12-09 a libc6 update restarted them under running workspaces: sysbox
+containers then lost sysbox-fs (`uptime`: "Transport endpoint is not
+connected") and their inner Docker failed every mount ("function not
+implemented"). Recovery is restarting the workspace containers, simplest by
+rebooting the VM. With the rule those services just wait for the next
+planned reboot (`/var/run/reboot-required`).
