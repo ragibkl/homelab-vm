@@ -388,7 +388,8 @@ locals {
   # Owners whose workspaces get the internet only (no vmbr networks, no other
   # workspaces, not this VM): Docker network `coder-isolated` + firewall from
   # ubuntu-coder/isolated-net.sh, and public DNS instead of the router.
-  isolated_owners = ["izzthedude"]
+  # Empty since izzthedude left (2026-12-11); the network and firewall stay ready.
+  isolated_owners = []
   isolated        = contains(local.isolated_owners, data.coder_workspace_owner.me.name)
 }
 
@@ -399,7 +400,7 @@ resource "docker_container" "workspace" {
   runtime = "sysbox-runc"
   # Cap each workspace so a memory spike inside it gets OOM-killed inside the
   # workspace, not on the whole VM (Coder, Postgres, dockerd). The VM has
-  # 16 GB (since 2026-12-01; was 12): the owner's workspace (several Claude sessions + the shared
+  # 12 GB (16 for a third user 2026-12-01 to 2026-12-11): the owner's workspace (several Claude sessions + the shared
   # browser) gets 6 GB, anyone else's 3.5 GB; each may also use half its
   # memory again in swap. In MB.
   memory      = local.workspace_memory_mb
